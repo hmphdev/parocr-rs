@@ -1,4 +1,4 @@
-name: Build parocr (ARM64)
+name: Build parocr
 
 on:
   push:
@@ -30,3 +30,25 @@ jobs:
         run: |
           gh release view v0.1 >/dev/null 2>&1 || gh release create v0.1 --title "parocr v0.1" --notes "Parallel Rust RapidOCR worker (aarch64)"
           gh release upload v0.1 parocr-linux-aarch64 --clobber
+
+  build-x86_64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build parocr
+        run: cargo build --release -p parocr
+      - name: Smoke test help
+        run: ./target/release/parocr --help
+      - name: Package binary
+        run: |
+          cp target/release/parocr parocr-linux-x86_64
+          strip parocr-linux-x86_64 || true
+          ls -lh parocr-linux-x86_64
+      - name: Upload release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.1 >/dev/null 2>&1 || gh release create v0.1 --title "parocr v0.1" --notes "Parallel Rust RapidOCR worker"
+          gh release upload v0.1 parocr-linux-x86_64 --clobber

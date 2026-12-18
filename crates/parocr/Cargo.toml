@@ -1,0 +1,17 @@
+[package]
+name = "parocr"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Parallel Rust RapidOCR worker for panel directories (true multi-thread, one ONNX session per worker)"
+
+[[bin]]
+name = "parocr"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rapidocr-core = { path = "../rapidocr-core", default-features = false, features = ["download-binaries", "model-download"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
